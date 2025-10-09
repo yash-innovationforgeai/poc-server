@@ -22,4 +22,12 @@ router.post("/test", (req, res) => {
   res.json({ message: "test successful", correlationId: req.correlationId });
 });
 
+// test error handling - for testing error middleware
+router.get("/test-error", (req, res, next) => {
+  // simulate an error to test error logging
+  const error = new Error("This is a test error for logging");
+  error.status = 400;
+  next(error);
+});
+
 export default router;
