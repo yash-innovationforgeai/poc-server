@@ -2,6 +2,7 @@ import express from "express";
 import http from "http";
 import { Server as IOServer } from "socket.io";
 import cors from "cors";
+import logger from "./logger.js";
 
 const app = express();
 app.use(cors());
@@ -164,7 +165,7 @@ app.get("/logs", (req, res) => {
 
 // socket connection
 io.on("connection", (socket) => {
-  console.log("socket connected", socket.id);
+  logger.info("socket connected", { socketId: socket.id });
   // send initial snapshot
   socket.emit("status", { jobId: `job-${jobCounter}`, contracts, lastUpdated: new Date().toISOString() });
   // send last few logs
@@ -174,7 +175,7 @@ io.on("connection", (socket) => {
     initJob(count);
     startSimulation();
   });
-  socket.on("disconnect", () => console.log("socket disconnected", socket.id));
+  socket.on("disconnect", () => logger.info("socket disconnected", { socketId: socket.id }));
 });
 
 // start with first job
@@ -182,4 +183,4 @@ initJob(10);
 startSimulation();
 
 const PORT = process.env.PORT || 4000;
-server.listen(PORT, () => console.log(`Mock Orchestrator server running on http://localhost:${PORT}`));
+server.listen(PORT, () => logger.info(`server running on http://localhost:${PORT}`));
