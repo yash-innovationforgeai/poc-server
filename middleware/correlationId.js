@@ -1,14 +1,24 @@
 import { v4 as uuidv4 } from "uuid";
 
-// add unique id to each request for tracking
-const correlationId = (req, res, next) => {
-  // check if id already exists in header
-  req.correlationId = req.headers["x-correlation-id"] || uuidv4();
-  
-  // add id to response header too
-  res.setHeader("x-correlation-id", req.correlationId);
-  
+/**
+ * Middleware to add correlation ID to every request
+ * This helps track a single request through the entire system
+ */
+const correlationIdMiddleware = (req, res, next) => {
+  // check if correlation ID exists in headers (from frontend or load balancer)
+  const existingCorrelationId = req.headers['x-correlation-id'] ||
+                                req.headers['x-request-id'];
+
+  // generate new ID if none exists
+  req.correlationId = existingCorrelationId || uuidv4();
+
+  // add to response headers so frontend can track it too
+  res.setHeader('X-Correlation-ID', req.correlationId);
+
+  // store in response locals for template access
+  res.locals.correlationId = req.correlationId;
+
   next();
 };
 
-export default correlationId;
+export default correlationIdMiddleware;

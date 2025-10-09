@@ -1,6 +1,6 @@
 import express from "express";
 import cors from "cors";
-import correlationId from "./middleware/correlationId.js";
+import correlationIdMiddleware from "./middleware/correlationId.js";
 import requestLogger from "./middleware/logging.js";
 import apiRoutes from "./routes/api.js";
 import logRoutes from "./routes/logs.js";
@@ -13,7 +13,7 @@ app.use(cors());
 app.use(express.json());
 
 // add correlation id to every request
-app.use(correlationId);
+app.use(correlationIdMiddleware);
 
 // log all requests
 app.use(requestLogger);
