@@ -5,23 +5,13 @@ const requestLogger = (req, res, next) => {
   // start timer to measure response time
   const start = Date.now();
   
-  // log when request starts
-  logger.info("incoming request", {
-    method: req.method,
-    url: req.url,
-    correlationId: req.correlationId
-  });
+  // log when request starts using helper method
+  logger.logRequest(req, "incoming request");
   
   // listen for response finish to log completion
   res.on("finish", () => {
     const duration = Date.now() - start;
-    logger.info("request completed", {
-      method: req.method,
-      url: req.url,
-      statusCode: res.statusCode,
-      duration: `${duration}ms`,
-      correlationId: req.correlationId
-    });
+    logger.logRequest(req, `request completed in ${duration}ms`, 'info');
   });
   
   next();

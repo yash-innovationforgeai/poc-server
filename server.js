@@ -158,7 +158,7 @@ app.post("/trigger", (req, res) => {
 
 // socket connection handling
 io.on("connection", (socket) => {
-  logger.info("socket connected", { socketId: socket.id });
+  logger.logBusinessEvent("socket_connected", { socketId: socket.id });
   // send initial snapshot
   socket.emit("status", { jobId: `job-${jobCounter}`, contracts, lastUpdated: new Date().toISOString() });
   // send last few logs
@@ -168,7 +168,7 @@ io.on("connection", (socket) => {
     initJob(count);
     startSimulation();
   });
-  socket.on("disconnect", () => logger.info("socket disconnected", { socketId: socket.id }));
+  socket.on("disconnect", () => logger.logBusinessEvent("socket_disconnected", { socketId: socket.id }));
 });
 
 // start with first job

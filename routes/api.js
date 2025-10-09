@@ -5,23 +5,20 @@ const router = express.Router();
 
 // basic health check endpoint
 router.get("/health", (req, res) => {
-  logger.info("health check requested", { correlationId: req.correlationId });
+  logger.logRequest(req, "health check requested");
   res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
 // get contract status - keeping original logic
 router.get("/status", (req, res) => {
-  logger.info("status requested", { correlationId: req.correlationId });
+  logger.logRequest(req, "status requested");
   // TODO: move contracts logic here from index.js
   res.json({ message: "status endpoint" });
 });
 
 // test endpoint for logging
 router.post("/test", (req, res) => {
-  logger.info("test endpoint called", { 
-    body: req.body, 
-    correlationId: req.correlationId 
-  });
+  logger.logBusinessEvent("api_test_called", req.body, req);
   res.json({ message: "test successful", correlationId: req.correlationId });
 });
 
