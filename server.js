@@ -177,6 +177,27 @@ startSimulation();
 
 // start server
 const PORT = process.env.PORT || 4000;
-server.listen(PORT, () => logger.info(`server running on http://localhost:${PORT}`));
+
+// graceful shutdown handling 
+process.on('SIGTERM', () => {
+  logger.info('SIGTERM received, shutting down gracefully');
+  stopSimulation(); // clean up timers
+  process.exit(0);
+});
+
+process.on('SIGINT', () => {
+  logger.info('SIGINT received, shutting down gracefully');
+  stopSimulation(); // clean up timers
+  process.exit(0);
+});
+
+// start server
+server.listen(PORT, () => {
+  logger.info(`Server started on port ${PORT}`, {
+    port: PORT,
+    environment: process.env.NODE_ENV || 'development',
+    nodeVersion: process.version
+  });
+});
 
 export { server, io };
